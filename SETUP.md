@@ -1,0 +1,63 @@
+# Setup – geschützte Abstimmungsplattform
+
+## Supabase-Projekt
+- Dev-Projekt: `abstimmungsplattform-dev`
+- Region: `eu-central-1`
+- Projekt-Ref: `hlmusfjxzwvqryrnnpxw`
+- Frontend: GitHub Pages dieses Repositories
+- Der Browser verwendet ausschließlich den Publishable Key. Secret-/service_role-Keys dürfen niemals ins Frontend.
+
+## Authentifizierung
+- Anmeldung: E-Mail-Adresse + Passwort über Supabase Auth.
+- Öffentliche Selbstregistrierung ist nicht vorgesehen.
+- Benutzer werden administrativ eingeladen.
+- Passwörter werden ausschließlich von Supabase Auth verwaltet.
+- Passwort-Reset ist im Frontend vorgesehen.
+
+### Einmalige Dashboard-Konfiguration
+1. Supabase Dashboard > Authentication > Users öffnen.
+2. Dirk mit `dirk.adolph@googlemail.com` einladen.
+3. Authentication > URL Configuration:
+   - Site URL: `https://dirkes-mmd-games.github.io`
+   - Redirect URL ergänzen: `https://dirkes-mmd-games.github.io/abstimmungsplattform/`
+4. In den Auth-Provider-Einstellungen die öffentliche Registrierung deaktiviert lassen.
+
+Dashboard-Link: https://supabase.com/dashboard/project/hlmusfjxzwvqryrnnpxw/auth/users
+
+## Dirk nach Annahme der Einladung freischalten
+Erst nachdem Dirk die Einladung angenommen und ein Auth-Konto angelegt hat, wird die E-Mail-Adresse mit der Auth-UUID verknüpft. Die folgende SQL-Abfrage wird im Supabase SQL Editor ausgeführt:
+
+```sql
+update public.project_members pm
+set auth_user_id = u.id,
+    access_enabled = true
+from auth.users u
+join public.projects p on p.id = pm.project_id
+where p.slug = 'space-control'
+  and lower(u.email) = lower('dirk.adolph@googlemail.com')
+  and lower(pm.email) = lower('dirk.adolph@googlemail.com');
+```
+
+Markus und Marc bleiben zunächst deaktiviert. Marc hat noch keine E-Mail-Adresse.
+
+## Navigationsablauf
+1. Login
+2. Anzeige ausschließlich der freigeschalteten Projekte
+3. Auswahl eines Projekts
+4. Anzeige offener, noch nicht vom angemeldeten Benutzer bearbeiteter Abstimmungen
+5. Fragebogen ausfüllen und zentral speichern
+
+## Datenmodell
+- `projects`: generische Spieleprojekte
+- `project_members`: E-Mail-/Auth-Zuordnung und Projektberechtigung
+- `polls`: projektbezogene Fragebögen und Status
+- `poll_responses`: Antworten pro Benutzer und Abstimmung
+
+Alle Tabellen im exponierten Schema `public` haben Row Level Security. Antworten können nur für die eigene angemeldete Benutzer-ID gelesen und geschrieben werden. Projekt- und Abstimmungszugriff setzt eine aktive, entscheidungsberechtigte Projektmitgliedschaft voraus.
+
+## Aktueller initialer Stand
+- Space Control ist als Projekt eingetragen.
+- SC-TEST-001 ist als offene technische Testabstimmung eingetragen.
+- Dirk und Markus sind als entscheidungsberechtigt eingetragen.
+- Marc ist als entscheidungsberechtigt eingetragen; seine E-Mail-Adresse ist noch offen.
+- Nur Dirk soll initial Plattformzugriff erhalten. Bis zur Annahme der Einladung und Verknüpfung seiner Auth-UUID ist sein Zugriff bewusst deaktiviert.
