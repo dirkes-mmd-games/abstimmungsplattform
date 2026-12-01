@@ -1,0 +1,67 @@
+{
+  "questionnaire_id": "SC-TEST-001",
+  "title": "Testfragebogen – Space Control",
+  "status": "technical_test",
+  "binding": false,
+  "participants": [
+    {"id": "dirk", "name": "Dirk"},
+    {"id": "markus", "name": "Markus"},
+    {"id": "marc", "name": "Marc"}
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Soll das Spiel weiterhin mit dem Spielfeld mit den Planetenringen stattfinden?",
+      "type": "yes_no",
+      "follow_up": {
+        "type": "single_choice",
+        "visible_when": "yes",
+        "options": [
+          {"id": "independent_rings", "label": "Alle drei Ringe unabhängig voneinander drehbar"},
+          {"id": "limited_rotation", "label": "Eingeschränkte Drehbarkeit"},
+          {"id": "event_rotation", "label": "Drehungen hauptsächlich durch Ereignisse oder Aktionen ausgelöst"},
+          {"id": "simplified_rings", "label": "Ringe beibehalten, Mechanik aber vereinfachen"}
+        ]
+      }
+    },
+    {
+      "id": "Q2",
+      "text": "Sollen weiterhin Aliens als Zwischen- und Endgegner im Spiel vorkommen?",
+      "type": "yes_no",
+      "follow_up": {
+        "type": "multiple_choice",
+        "visible_when": "yes",
+        "options": [
+          {"id": "intermediate", "label": "Zwischengegner"},
+          {"id": "final", "label": "Endgegner"},
+          {"id": "event_driven", "label": "Ereignisgesteuerte Gegner"},
+          {"id": "faction", "label": "Eigenständige Alien-Fraktion"}
+        ],
+        "free_text": true
+      }
+    },
+    {
+      "id": "Q3",
+      "text": "Wie sollen die Raumschiffe gebaut und auf das Spielfeld gebracht werden?",
+      "type": "single_choice",
+      "options": [
+        {"id": "resource_based", "label": "Ressourcenbasierter Bau"},
+        {"id": "shipyard", "label": "Bau in Werften auf Planeten"},
+        {"id": "modular", "label": "Modularer Raumschiffbau"},
+        {"id": "predefined", "label": "Vorgegebener Raumschiffbestand"},
+        {"id": "combined", "label": "Kombination mehrerer Ansätze"}
+      ],
+      "additional_options": {
+        "type": "multiple_choice",
+        "options": [
+          {"id": "resource_costs", "label": "Ressourcenkosten"},
+          {"id": "shipyard_location", "label": "Werft/Planet als Bauort"},
+          {"id": "w12_deployment", "label": "W12 zur Bestimmung von Einsatz oder Position"},
+          {"id": "modules", "label": "Module/Komponenten"},
+          {"id": "starting_ships", "label": "Startschiffe"}
+        ]
+      },
+      "free_text": true
+    }
+  ]
+}
