@@ -105,7 +105,7 @@ async function loadPolls(){
  $("poll-section").classList.remove("hidden");$("poll-list").innerHTML='<p class="muted">Lade Abstimmungen …</p>';
  const {data:polls,error}=await supabase.from("polls").select("id,questionnaire_key,title,status,questionnaire").eq("project_id",currentProject).eq("status","open").order("created_at");
  if(error){$("poll-list").innerHTML='<p class="error">Abstimmungen konnten nicht geladen werden.</p>';return;}
- const {data:responses,responseError}=await supabase.from("poll_responses").select("poll_id").eq("user_id",currentUser.id);
+ const {data:responses,error:responseError}=await supabase.from("poll_responses").select("poll_id").eq("user_id",currentUser.id);
  if(responseError){$("poll-list").innerHTML='<p class="error">Bearbeitungsstatus konnte nicht geladen werden.</p>';return;}
  const done=new Set((responses||[]).map(r=>r.poll_id));openPolls=(polls||[]).filter(p=>!done.has(p.id));
  if(!openPolls.length){$("poll-list").innerHTML='<p class="muted">Aktuell gibt es keine offenen, noch nicht bearbeiteten Abstimmungen.</p>';return;}
