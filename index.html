@@ -1,44 +1,260 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abstimmungsplattform – Space Control</title>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstimmungsplattform – Space Control</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#192338;font:15px/1.5 system-ui,Arial}.wrap{max-width:980px;margin:auto;padding:24px}.hero,.card,aside{background:white;border:1px solid #e1e5ed;border-radius:16px;padding:20px;margin-bottom:16px}.hero{background:#1d2b49;color:white}.hero h1{margin:4px 0}.muted{color:#697386;font-size:13px}.hero .muted{color:#d5deef}.warning{background:#fff8e6;border-left:4px solid #d59b28;padding:12px;margin:14px 0;border-radius:8px}.layout{display:grid;grid-template-columns:220px 1fr;gap:16px}.people button,.btn{border:1px solid #dfe4ed;background:white;padding:9px 12px;border-radius:9px;margin:4px;cursor:pointer}.people button.active{background:#eaf0ff;border-color:#8199e8}.q{border-top:1px solid #e5e8ef;padding:14px 0}.q h3{margin:0 0 10px;font-size:16px}.choice{display:block;border:1px solid #e1e5ed;border-radius:8px;padding:9px;margin:6px 0}.choice input{margin-right:8px}textarea{width:100%;min-height:65px;padding:9px;border:1px solid #dfe4ed;border-radius:8px}.follow{margin:10px 0 0 15px;padding:12px;background:#f5f7ff;border-left:3px solid #c5d1f6}.hidden{display:none}.bar{height:8px;background:#edf0f5;border-radius:9px;margin:4px 0 10px}.bar i{display:block;height:8px;background:#5574d5;border-radius:9px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{padding:10px;border:1px solid #e1e5ed;border-radius:9px;min-width:120px}.stat b{display:block;font-size:22px}.tag{font-size:12px;background:#fff3d4;color:#795400;border-radius:20px;padding:5px 9px}.hiddenfile{display:none}.ok{color:#08784f}.err{color:#b42318}@media(max-width:680px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.people{display:flex}.people button{flex:1;font-size:12px;padding:8px 4px}}@media print{.warning,aside,.actions{display:none}.layout{display:block}.hero{background:white;color:black}}
-</style></head><body><div class="wrap">
-<div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Spielentwicklung / Abstimmungsplattform</b><span class="tag">TECHNISCHER TEST</span></div>
-<header class="hero"><small>TESTLAUF · SC-TEST-001 · UNVERBINDLICH</small><h1>Space Control</h1><div class="muted">Test des Fragebogens mit drei simulierten Teilnehmerrollen: Dirk, Markus und Marc.</div></header>
-<div class="warning"><b>Wichtig:</b> Antworten werden vorerst nur in diesem Browser gespeichert. Noch keine Supabase-Verbindung oder Synchronisierung. Historische Space-Control-Abstimmungen bleiben unberührt.</div>
-<div class="layout"><aside><b>Teilnehmer wechseln</b><div class="people" id="people"></div><p class="muted" id="progress"></p></aside><main>
-<section class="card"><div style="display:flex;justify-content:space-between"><b id="heading">Antworten für Dirk</b><span class="tag" id="saved">Lokal</span></div><form id="form"><div id="questions"></div><div class="actions"><button class="btn primary">Antworten speichern</button><button type="button" class="btn" id="clear">Diese Rolle zurücksetzen</button></div><p id="message" aria-live="polite"></p></form></section>
-<section class="card"><b>Testlauf verwalten</b><p class="muted">Importiere einen Fragebogen oder exportiere die erfassten Antworten.</p><div class="actions"><button class="btn" id="import">Fragebogen-JSON importieren</button><input id="file" class="hiddenfile" type="file" accept=".json,application/json"><button class="btn" id="json">Ergebnis als JSON</button><button class="btn" id="csv">Antworten als CSV</button><button class="btn" id="print">Auswertung drucken</button><button class="btn" id="reset">Gesamten Test zurücksetzen</button></div><p class="muted" id="importmsg">Aktiver Fragebogen: SC-TEST-001 · <a href="./fragebogen-SC-TEST-001.json" download>Original-Fragebogen herunterladen</a></p></section>
-<section class="card"><div style="display:flex;justify-content:space-between"><b>Gesamtauswertung</b><span class="tag" id="counttag">Noch keine Stimmen</span></div><div class="stats" id="stats"></div><div id="results"></div></section>
-</main></div><p class="muted" style="text-align:center">Prototyp 0.1 · Browser-Speicherung · Kein verbindlicher Beschluss</p></div>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#192338;background:#f3f5f9}
+*{box-sizing:border-box}
+body{margin:0;font-size:15px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:24px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.tag{font-size:12px;background:#fff3d4;color:#795400;border-radius:20px;padding:6px 10px;white-space:nowrap}
+.hero{background:#1d2b49;color:white;border-radius:16px;padding:22px;margin-bottom:16px}
+.hero h1{font-size:28px;margin:4px 0}
+.hero p{margin:4px 0 0;color:#d5deef}
+.notice{background:#fff8e6;border-left:4px solid #d59b28;padding:12px 14px;margin-bottom:16px;border-radius:8px}
+.card{background:white;border:1px solid #e1e5ed;border-radius:16px;padding:22px;margin-bottom:16px}
+label.field-label{display:block;font-weight:650;margin-bottom:7px}
+select{width:100%;max-width:360px;background:white;border:1px solid #cfd6e2;border-radius:9px;padding:11px 38px 11px 12px;font:inherit;color:inherit}
+.question{border-top:1px solid #e5e8ef;padding:18px 0}
+.question:first-child{margin-top:16px}
+.question h2{font-size:17px;margin:3px 0 12px}
+.qid{font-size:12px;color:#697386;font-weight:650;letter-spacing:.04em}
+.choice{display:flex;align-items:flex-start;gap:9px;border:1px solid #e1e5ed;border-radius:9px;padding:10px 12px;margin:7px 0;cursor:pointer}
+.choice:hover{background:#f8f9fc}
+.choice input{margin:4px 0 0;flex:0 0 auto}
+.follow{margin:12px 0 0 12px;padding:13px 15px;background:#f5f7ff;border-left:3px solid #c5d1f6;border-radius:0 9px 9px 0}
+.follow-title{font-weight:650;margin-bottom:8px}
+textarea{display:block;width:100%;min-height:76px;padding:10px;border:1px solid #cfd6e2;border-radius:9px;font:inherit;resize:vertical}
+.comment-label{display:block;font-weight:600;margin:12px 0 6px}
+.actions{padding-top:18px;border-top:1px solid #e5e8ef}
+button{border:0;border-radius:9px;background:#3157c8;color:white;font:inherit;font-weight:650;padding:12px 18px;cursor:pointer}
+button:hover{background:#2648ad}
+button:disabled{opacity:.55;cursor:wait}
+#message{margin:12px 0 0;font-weight:600}
+.ok{color:#08784f}.err{color:#b42318}
+footer{text-align:center;color:#697386;font-size:13px;padding:8px}
+@media(max-width:600px){.wrap{padding:12px}.hero,.card{padding:17px}.hero h1{font-size:24px}.question{padding:15px 0}.follow{margin-left:5px}}
+@media print{.notice,.actions,footer{display:none}.wrap{max-width:none;padding:0}.hero{background:white;color:black;padding:0}.hero p{color:#333}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><b>Spielentwicklung / Abstimmungsplattform</b><span class="tag">TECHNISCHER TEST</span></div>
+  <header class="hero">
+    <small>TESTLAUF · SC-TEST-001 · UNVERBINDLICH</small>
+    <h1>Space Control</h1>
+    <p>Bitte wähle deine Person aus und gib deine Rückmeldung zu den Fragen ab.</p>
+  </header>
+  <div class="notice"><b>Hinweis:</b> Dieser technische Test speichert Rückmeldungen derzeit nur lokal in diesem Browser. Es gibt noch keine geräteübergreifende Synchronisierung. Historische Space-Control-Abstimmungen bleiben unberührt.</div>
+  <main class="card">
+    <form id="feedback-form">
+      <div>
+        <label class="field-label" for="participant">Abstimmende Person</label>
+        <select id="participant" name="participant" required>
+          <option value="">Bitte auswählen …</option>
+        </select>
+      </div>
+      <div id="questions" aria-live="polite"></div>
+      <div class="actions">
+        <button id="submit" type="submit">Rückmeldung speichern</button>
+        <p id="message" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </main>
+  <footer>Prototyp 0.2 · Browser-Speicherung · Kein verbindlicher Beschluss</footer>
+</div>
 <script>
-const base={questionnaire_id:"SC-TEST-001",title:"Testfragebogen – Space Control",binding:false,participants:[{id:"dirk",name:"Dirk"},{id:"markus",name:"Markus"},{id:"marc",name:"Marc"}],questions:[
-{id:"Q1",text:"Soll das Spiel weiterhin mit dem Spielfeld mit den Planetenringen stattfinden?",type:"yes_no",follow_up:{type:"single_choice",visible_when:"yes",options:[["independent_rings","Alle drei Ringe unabhängig voneinander drehbar"],["limited_rotation","Eingeschränkte Drehbarkeit"],["event_rotation","Drehungen hauptsächlich durch Ereignisse oder Aktionen ausgelöst"],["simplified_rings","Ringe beibehalten, Mechanik aber vereinfachen"]].map(([id,label])=>({id,label}))}},
-{id:"Q2",text:"Sollen weiterhin Aliens als Zwischen- und Endgegner im Spiel vorkommen?",type:"yes_no",follow_up:{type:"multiple_choice",visible_when:"yes",free_text:true,options:[["intermediate","Zwischengegner"],["final","Endgegner"],["event_driven","Ereignisgesteuerte Gegner"],["faction","Eigenständige Alien-Fraktion"]].map(([id,label])=>({id,label}))}},
-{id:"Q3",text:"Wie sollen die Raumschiffe gebaut und auf das Spielfeld gebracht werden?",type:"single_choice",options:[["resource_based","Ressourcenbasierter Bau"],["shipyard","Bau in Werften auf Planeten"],["modular","Modularer Raumschiffbau"],["predefined","Vorgegebener Raumschiffbestand"],["combined","Kombination mehrerer Ansätze"]].map(([id,label])=>({id,label})),additional_options:{type:"multiple_choice",options:[["resource_costs","Ressourcenkosten"],["shipyard_location","Werft/Planet als Bauort"],["w12_deployment","W12 zur Bestimmung von Einsatz oder Position"],["modules","Module/Komponenten"],["starting_ships","Startschiffe"]].map(([id,label])=>({id,label}))},free_text:true}
-]};
-let q=structuredClone(base),who="dirk",votes={};const key="sc-voting-prototype-v01",el=id=>document.getElementById(id);
-try{const old=JSON.parse(localStorage.getItem(key)||"{}");q=old.q||q;votes=old.votes||{};who=old.who||who}catch(e){}
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function save(){localStorage.setItem(key,JSON.stringify({q,votes,who}));el("saved").textContent="Lokal gespeichert";people();results()}
-function people(){el("people").innerHTML=q.participants.map(p=>'<button type="button" data-id="'+esc(p.id)+'" class="'+(p.id===who?"active":"")+'">'+esc(p.name)+(votes[p.id]?.done?" ✓":"")+'</button>').join("");document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{who=b.dataset.id;form();people();save()});let n=q.participants.filter(p=>votes[p.id]?.done).length;el("progress").textContent=n+" von "+q.participants.length+" vollständig"}
-function opts(items,type,name,selected){return items.map(o=>'<label class="choice"><input type="'+type+'" name="'+name+'" value="'+esc(o.id)+'" '+(type==="radio"?(selected===o.id?"checked":""):(selected||[]).includes(o.id)?"checked":"")+'>'+esc(o.label)+'</label>').join("")}
-function form(){el("heading").textContent="Antworten für "+q.participants.find(p=>p.id===who).name;el("message").textContent="";let old=votes[who]?.a||{};el("questions").innerHTML=q.questions.map((x,i)=>{let a=old[x.id]||{},s="";if(x.type==="yes_no"){s=opts([{id:"yes",label:"Ja"},{id:"no",label:"Nein"}],"radio",x.id+"_yes",a.answer);if(x.follow_up)s+='<div class="follow '+(a.answer==="yes"?"":"hidden")+'" id="'+x.id+'_follow"><b>'+(x.follow_up.type==="single_choice"?"Welche Ausgestaltung?":"Welche Alien-Arten?")+'</b>'+opts(x.follow_up.options,x.follow_up.type==="single_choice"?"radio":"checkbox",x.id+"_detail",a.detail||a.details||[])+(x.follow_up.free_text?'<p>Ergänzende Hinweise</p><textarea id="'+x.id+'_comment">'+esc(a.comment||"")+'</textarea>':"")+'</div>'}}else s=opts(x.options,"radio",x.id+"_one",a.answer);
-if(x.additional_options)s+='<div class="follow"><b>Ergänzende Aspekte (Mehrfachauswahl)</b>'+opts(x.additional_options.options,"checkbox",x.id+"_extra",a.additional||[])+'</div>';if(x.free_text&&x.id!=="Q2")s+='<p>Ergänzende Hinweise</p><textarea id="'+x.id+'_comment">'+esc(a.comment||"")+'</textarea>';return '<div class="q"><small>'+x.id+'</small><h3>'+esc(x.text)+'</h3>'+s+'</div>'}).join("");
-q.questions.filter(x=>x.type==="yes_no"&&x.follow_up).forEach(x=>document.querySelectorAll('[name="'+x.id+'_yes"]').forEach(r=>r.onchange=()=>el(x.id+"_follow").classList.toggle("hidden",r.value!=="yes")))}
-function collect(){let a={};for(const x of q.questions){let v={};if(x.type==="yes_no"){v.answer=document.querySelector('[name="'+x.id+'_yes"]:checked')?.value||"";if(v.answer==="yes"&&x.follow_up){if(x.follow_up.type==="single_choice")v.detail=document.querySelector('[name="'+x.id+'_detail"]:checked')?.value||"";else v.details=[...document.querySelectorAll('[name="'+x.id+'_detail"]:checked')].map(e=>e.value);if(x.follow_up.free_text)v.comment=el(x.id+"_comment").value.trim()}}else v.answer=document.querySelector('[name="'+x.id+'_one"]:checked')?.value||"";if(x.additional_options)v.additional=[...document.querySelectorAll('[name="'+x.id+'_extra"]:checked')].map(e=>e.value);if(x.free_text&&x.id!=="Q2")v.comment=el(x.id+"_comment").value.trim();a[x.id]=v}return a}
-function complete(a){return q.questions.every(x=>{let v=a[x.id]||{};return x.type==="yes_no"?!!v.answer&&(v.answer!=="yes"||x.follow_up?.type!=="single_choice"||!!v.detail):!!v.answer})}
-el("form").onsubmit=e=>{e.preventDefault();let a=collect();if(!complete(a)){el("message").className="err";el("message").textContent="Bitte alle erforderlichen Ja/Nein- und Einfachauswahlen treffen.";return}votes[who]={a,done:true,at:new Date().toISOString()};el("message").className="ok";el("message").textContent="Antworten gespeichert.";save()};
-el("clear").onclick=()=>{if(confirm("Antworten dieser Rolle zurücksetzen?")){delete votes[who];form();save()}};
-function count(x,field,items){let c=Object.fromEntries(items.map(o=>[o.id,0])),n=0;q.participants.forEach(p=>{let a=votes[p.id]?.a?.[x.id];if(!a)return;let v=field==="answer"?(a.answer?[a.answer]:[]):field==="detail"?(a.detail?[a.detail]:[]):a[field]||[];if(v.length)n++;v.forEach(k=>{if(c[k]!==undefined)c[k]++})});return {c,n}}
-function results(){let done=q.participants.filter(p=>votes[p.id]?.done).length;el("counttag").textContent=done+" von "+q.participants.length+" Antworten";el("stats").innerHTML='<div class="stat"><b>'+done+'/'+q.participants.length+'</b><small>Teilnahmen</small></div><div class="stat"><b>'+Math.round(done/q.participants.length*100)+'%</b><small>Quote</small></div><div class="stat"><b>'+q.questions.length+'</b><small>Fragen</small></div>';el("results").innerHTML=q.questions.map(x=>{let h='<div class="q"><b>'+x.id+' · '+esc(x.text)+'</b>';function bars(items,field){let t=count(x,field,items);return items.map(o=>{let n=t.c[o.id]||0,p=t.n?Math.round(n/t.n*100):0;return '<p>'+esc(o.label)+' <b style="float:right">'+n+(t.n?" · "+p+"%":"")+'</b></p><div class="bar"><i style="width:'+p+'%"></i></div>'}).join("")}if(x.type==="yes_no")h+=bars([{id:"yes",label:"Ja"},{id:"no",label:"Nein"}],"answer");if(x.follow_up)h+='<small>Folgeauswahl</small>'+bars(x.follow_up.options,x.follow_up.type==="single_choice"?"detail":"details");if(x.type==="single_choice")h+=bars(x.options,"answer");if(x.additional_options)h+='<small>Zusatzoptionen</small>'+bars(x.additional_options.options,"additional");return h+"</div>"}).join("")}
-function output(){let summary={};q.questions.forEach(x=>{let v={};if(x.type==="yes_no")v.yes_no=count(x,"answer",[{id:"yes"},{id:"no"}]).c;if(x.type==="single_choice")v.single_choice=count(x,"answer",x.options).c;if(x.follow_up)v.follow_up=count(x,x.follow_up.type==="single_choice"?"detail":"details",x.follow_up.options).c;if(x.additional_options)v.additional=count(x,"additional",x.additional_options.options).c;summary[x.id]=v});return {questionnaire_id:q.questionnaire_id,run_id:q.questionnaire_id+"-"+Date.now(),status:"completed",binding:false,technical_test:true,participants_total:q.participants.length,responses:q.participants.filter(p=>votes[p.id]?.done).map(p=>({participant_id:p.id,participant_name:p.name,submitted_at:votes[p.id].at,answers:votes[p.id].a})),summary}}
-function dl(name,data,mime){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type:mime}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-el("json").onclick=()=>dl("SC-TEST-001-ergebnis.json",JSON.stringify(output(),null,2),"application/json");
-el("csv").onclick=()=>{let rows=[["Teilnehmer","Frage","Antwort","Detail","Zusatzoptionen","Kommentar"]];q.participants.forEach(p=>{let v=votes[p.id];if(v?.done)q.questions.forEach(x=>{let a=v.a[x.id]||{};rows.push([p.name,x.id,a.answer||"",a.detail||(a.details||[]).join("|"),(a.additional||[]).join("|"),a.comment||""])})});let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");dl("SC-TEST-001.csv","\ufeff"+csv,"text/csv;charset=utf-8")};
-el("print").onclick=()=>print();
-el("reset").onclick=()=>{if(confirm("Alle Testantworten löschen und den Originalfragebogen wiederherstellen?")){q=structuredClone(base);votes={};who="dirk";save();form()}};
-el("import").onclick=()=>el("file").click();
-el("file").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d.questionnaire_id||!Array.isArray(d.participants)||!Array.isArray(d.questions))throw Error("Ungültiges Fragebogenformat.");if(!confirm("Fragebogen ersetzen? Gespeicherte Testantworten werden gelöscht."))return;q=d;votes={};who=q.participants[0].id;save();form();el("importmsg").textContent="Importiert: "+q.title}catch(err){el("importmsg").textContent="Importfehler: "+err.message}e.target.value=""};
-people();form();results();
-</script></body></html>
+const STORAGE_KEY = "sc-voting-prototype-v02";
+const participantSelect = document.getElementById("participant");
+const questionsRoot = document.getElementById("questions");
+const form = document.getElementById("feedback-form");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submit");
+let questionnaire = null;
+let responses = {};
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+function readStored() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    responses = stored.responses || {};
+  } catch {
+    responses = {};
+  }
+}
+function selectedValues(name) {
+  return [...document.querySelectorAll('input[name="' + name + '"]:checked')].map(input => input.value);
+}
+function radioValue(name) {
+  return document.querySelector('input[name="' + name + '"]:checked')?.value || "";
+}
+function renderChoices(options, type, name, selected) {
+  return (options || []).map(option => {
+    const checked = type === "radio"
+      ? selected === option.id
+      : Array.isArray(selected) && selected.includes(option.id);
+    return '<label class="choice"><input type="' + type + '" name="' + escapeHtml(name) +
+      '" value="' + escapeHtml(option.id) + '"' + (checked ? " checked" : "") + '><span>' +
+      escapeHtml(option.label) + '</span></label>';
+  }).join("");
+}
+function renderComment(id, value) {
+  return '<label class="comment-label" for="' + id + '">Ergänzende Hinweise (optional)</label>' +
+    '<textarea id="' + id + '" name="' + id + '">' + escapeHtml(value || "") + '</textarea>';
+}
+function renderQuestion(question, answer) {
+  let content = "";
+  if (question.type === "yes_no") {
+    content += renderChoices([
+      {id:"yes",label:"Ja"},
+      {id:"no",label:"Nein"}
+    ], "radio", question.id + "_answer", answer.answer || "");
+    if (question.follow_up) {
+      const visible = answer.answer === (question.follow_up.visible_when || "yes");
+      content += '<div class="follow" id="' + question.id + '_follow" ' +
+        (visible ? "" : 'hidden') + '><div class="follow-title">' +
+        (question.follow_up.type === "single_choice" ? "Welche Ausgestaltung bevorzugst du?" : "Welche Aspekte sollen vorkommen?") +
+        '</div>' +
+        renderChoices(question.follow_up.options,
+          question.follow_up.type === "single_choice" ? "radio" : "checkbox",
+          question.id + "_followup",
+          question.follow_up.type === "single_choice" ? (answer.detail || "") : (answer.details || [])) +
+        (question.follow_up.free_text ? renderComment(question.id + "_comment", answer.comment) : "") +
+        '</div>';
+    }
+  } else if (question.type === "single_choice") {
+    content += renderChoices(question.options, "radio", question.id + "_answer", answer.answer || "");
+  }
+  if (question.additional_options) {
+    content += '<div class="follow"><div class="follow-title">Welche ergänzenden Aspekte sind dir wichtig? (Mehrfachauswahl)</div>' +
+      renderChoices(question.additional_options.options, "checkbox", question.id + "_additional", answer.additional || []) +
+      '</div>';
+  }
+  if (question.free_text && !(question.follow_up && question.follow_up.free_text)) {
+    content += renderComment(question.id + "_comment", answer.comment);
+  }
+  return '<section class="question"><div class="qid">' + escapeHtml(question.id) +
+    '</div><h2>' + escapeHtml(question.text) + '</h2>' + content + '</section>';
+}
+function renderForm() {
+  const participantId = participantSelect.value;
+  const saved = responses[participantId]?.answers || {};
+  if (!participantId) {
+    questionsRoot.innerHTML = '<p class="muted">Bitte zuerst die abstimmende Person auswählen.</p>';
+    return;
+  }
+  questionsRoot.innerHTML = questionnaire.questions.map(question =>
+    renderQuestion(question, saved[question.id] || {})
+  ).join("");
+  questionnaire.questions.filter(question => question.type === "yes_no" && question.follow_up)
+    .forEach(question => {
+      document.querySelectorAll('input[name="' + question.id + '_answer"]').forEach(input => {
+        input.addEventListener("change", () => {
+          const follow = document.getElementById(question.id + "_follow");
+          follow.hidden = input.value !== (question.follow_up.visible_when || "yes");
+        });
+      });
+    });
+}
+function collectAnswers() {
+  const answers = {};
+  for (const question of questionnaire.questions) {
+    const answer = {};
+    if (question.type === "yes_no") {
+      answer.answer = radioValue(question.id + "_answer");
+      if (answer.answer === (question.follow_up?.visible_when || "yes") && question.follow_up) {
+        if (question.follow_up.type === "single_choice") {
+          answer.detail = radioValue(question.id + "_followup");
+        } else {
+          answer.details = selectedValues(question.id + "_followup");
+        }
+        if (question.follow_up.free_text) {
+          answer.comment = document.getElementById(question.id + "_comment")?.value.trim() || "";
+        }
+      }
+    } else if (question.type === "single_choice") {
+      answer.answer = radioValue(question.id + "_answer");
+    }
+    if (question.additional_options) {
+      answer.additional = selectedValues(question.id + "_additional");
+    }
+    if (question.free_text && !(question.follow_up && question.follow_up.free_text)) {
+      answer.comment = document.getElementById(question.id + "_comment")?.value.trim() || "";
+    }
+    answers[question.id] = answer;
+  }
+  return answers;
+}
+function validateAnswers(answers) {
+  for (const question of questionnaire.questions) {
+    const answer = answers[question.id] || {};
+    if (question.type === "yes_no" && !answer.answer) {
+      return "Bitte beantworte die Frage " + question.id + ".";
+    }
+    if (question.type === "yes_no" && answer.answer === (question.follow_up?.visible_when || "yes") &&
+        question.follow_up?.type === "single_choice" && !answer.detail) {
+      return "Bitte wähle bei " + question.id + " eine Ausgestaltung aus.";
+    }
+    if (question.type === "single_choice" && !answer.answer) {
+      return "Bitte wähle bei " + question.id + " eine Antwort aus.";
+    }
+  }
+  return "";
+}
+participantSelect.addEventListener("change", () => {
+  message.textContent = "";
+  message.className = "";
+  renderForm();
+});
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const participantId = participantSelect.value;
+  if (!participantId) {
+    message.textContent = "Bitte wähle zuerst die abstimmende Person aus.";
+    message.className = "err";
+    return;
+  }
+  const answers = collectAnswers();
+  const error = validateAnswers(answers);
+  if (error) {
+    message.textContent = error;
+    message.className = "err";
+    return;
+  }
+  responses[participantId] = {
+    answers,
+    saved_at: new Date().toISOString()
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({responses}));
+  message.textContent = "Deine Rückmeldung wurde lokal gespeichert.";
+  message.className = "ok";
+});
+async function init() {
+  readStored();
+  try {
+    const response = await fetch("./fragebogen-SC-TEST-001.json", {cache:"no-store"});
+    if (!response.ok) throw new Error("Fragebogen konnte nicht geladen werden.");
+    questionnaire = await response.json();
+    for (const participant of questionnaire.participants) {
+      const option = document.createElement("option");
+      option.value = participant.id;
+      option.textContent = participant.name;
+      participantSelect.appendChild(option);
+    }
+    questionsRoot.innerHTML = '<p>Bitte zuerst die abstimmende Person auswählen.</p>';
+  } catch (error) {
+    questionsRoot.innerHTML = '<p class="err">Der Fragebogen konnte nicht geladen werden. Bitte lade die Seite neu.</p>';
+    submitButton.disabled = true;
+  }
+}
+init();
+</script>
+</body>
+</html>
