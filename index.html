@@ -39,6 +39,17 @@ footer{text-align:center;color:#697386;font-size:13px;padding:10px}
   <p class="muted">Konten werden zentral freigeschaltet. Eine öffentliche Registrierung ist nicht vorgesehen.</p>
  </section>
 
+ <section id="password-update" class="card hidden">
+  <h2>Passwort festlegen</h2>
+  <p class="muted">Lege ein persönliches Passwort für deinen Plattformzugang fest.</p>
+  <form id="password-update-form">
+   <label class="field" for="new-password">Neues Passwort</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" required>
+   <label class="field" for="confirm-password">Passwort wiederholen</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" required>
+   <button id="password-update-button" type="submit">Passwort speichern</button>
+  </form>
+  <p id="password-update-message" aria-live="polite"></p>
+ </section>
+
  <section id="workspace" class="hidden">
   <div class="card">
    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
@@ -67,9 +78,11 @@ const SUPABASE_KEY = "sb_publishable_UgKl8Pg6zlFws0H50BpQRA_coHk1PmH";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 let currentUser = null, currentProject = null, currentPoll = null, openPolls = [];
+const authFlowType = new URLSearchParams(location.hash.slice(1)).get("type");
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function msg(id,text,kind="muted"){ $(id).textContent=text; $(id).className=kind; }
-function setView(loggedIn){ $("login").classList.toggle("hidden",loggedIn); $("workspace").classList.toggle("hidden",!loggedIn); }
+function setView(loggedIn){ $("login").classList.toggle("hidden",loggedIn); $("workspace").classList.toggle("hidden",!loggedIn); $("password-update").classList.add("hidden"); }
+function showPasswordUpdate(){ $("login").classList.add("hidden"); $("workspace").classList.add("hidden"); $("password-update").classList.remove("hidden"); $("subtitle").textContent="Bitte lege dein persönliches Passwort fest."; }
 async function loadProjects(){
  const {data,error}=await supabase.from("projects").select("id,name,slug").eq("active",true).order("name");
  const sel=$("project-select"); sel.innerHTML='<option value="">Projekt auswählen …</option>';
@@ -94,6 +107,20 @@ $("reset-button").addEventListener("click",async()=>{
  const email=$("email").value.trim();if(!email){msg("login-message","Bitte zuerst deine E-Mail-Adresse eintragen.","error");return;}
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
  msg("login-message",error?"Passwort-Reset konnte nicht angefordert werden.":"Falls ein freigeschaltetes Konto existiert, wurde eine E-Mail zum Zurücksetzen versendet.",error?"error":"success");
+});
+$("password-update-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const password=$("new-password").value, confirmation=$("confirm-password").value;
+ if(password.length<12){msg("password-update-message","Das Passwort muss mindestens 12 Zeichen lang sein.","error");return;}
+ if(password!==confirmation){msg("password-update-message","Die beiden Passwörter stimmen nicht überein.","error");return;}
+ $("password-update-button").disabled=true;msg("password-update-message","Speichere Passwort …");
+ const {error}=await supabase.auth.updateUser({password});
+ $("password-update-button").disabled=false;
+ if(error){msg("password-update-message","Passwort konnte nicht gespeichert werden: "+error.message,"error");return;}
+ $("new-password").value="";$("confirm-password").value="";
+ history.replaceState(null,"",location.pathname);
+ msg("password-update-message","Passwort wurde gespeichert.","success");
+ const {data:{session}}=await supabase.auth.getSession();await showSession(session);
 });
 $("logout").addEventListener("click",async()=>{await supabase.auth.signOut();currentProject=null;showSession(null);});
 $("project-select").addEventListener("change",async()=>{
@@ -172,7 +199,12 @@ $("response-form").addEventListener("submit",async e=>{
  if(error){msg("save-message","Speichern fehlgeschlagen: "+error.message,"error");return;}
  msg("save-message","Rückmeldung wurde gespeichert.","success");await loadPolls();$("questionnaire-section").classList.add("hidden");
 });
-const {data:{session}}=await supabase.auth.getSession();await showSession(session);
-supabase.auth.onAuthStateChange((_event,session)=>{if(!session)showSession(null);});
+const {data:{session}}=await supabase.auth.getSession();
+if(session && (authFlowType==="invite" || authFlowType==="recovery")) showPasswordUpdate();
+else await showSession(session);
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY" || (event==="SIGNED_IN" && authFlowType==="invite")) showPasswordUpdate();
+ else if(!session) showSession(null);
+});
 </script>
 </body></html>
