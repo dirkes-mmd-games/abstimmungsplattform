@@ -149,16 +149,7 @@ function renderQuestion(q){
  let html='';
  if(q.type==="option_votes"){
   html+=(q.options||[]).map(o=>'<div class="option-vote"><div class="option-vote-title">'+esc(o.label)+'</div><div class="vote-buttons">'+choiceMarkup([{id:"yes",label:"Ja"},{id:"no",label:"Nein"}],"radio",q.id+"_"+o.id+"_vote","")+'</div></div>').join("");
- }else 
-  if(q.type==="option_votes"){
-   a.votes={};
-   for(const option of (q.options||[])){
-    const vote=readRadio(q.id+"_"+option.id+"_vote");
-    if(!vote){msg("save-message","Bitte bewerte alle vier Aussagen bei "+q.id+" mit Ja oder Nein.","error");return;}
-    a.votes[option.id]=vote;
-   }
-  }else 
- if(q.type==="yes_no"){
+ }else if(q.type==="yes_no"){
   html+=choiceMarkup([{id:"yes",label:"Ja"},{id:"no",label:"Nein"}],"radio",q.id+"_answer","");
   if(q.follow_up){
    const follow=q.follow_up;
@@ -176,21 +167,34 @@ function readChecks(name){return [...document.querySelectorAll('input[name="'+na
 async function openPoll(id){
  currentPoll=openPolls.find(p=>p.id===id);if(!currentPoll)return;
  $("questionnaire-title").textContent=currentPoll.title;
- $("questions").innerHTML=(currentPoll.questionnaire.questions||[]).map(renderQuestion).join("");
+ const questions=(currentPoll.questionnaire.questions||[]).map(renderQuestion).join("");
+ const comment=currentPoll.questionnaire.free_text?'<section class="question"><h3>Ergänzende Anmerkung (optional)</h3><textarea id="poll-final-comment" placeholder="Deine ergänzenden Hinweise"></textarea></section>':"";
+ $("questions").innerHTML=questions+comment;
  (currentPoll.questionnaire.questions||[]).filter(q=>q.type==="yes_no"&&q.follow_up).forEach(q=>{
   document.querySelectorAll('input[name="'+q.id+'_answer"]').forEach(input=>input.addEventListener("change",()=>{
    $(""+q.id+"_follow").hidden=input.value!==(q.follow_up.visible_when||"yes");
   }));
  });
- $("poll-section").classList.add("hidden");$("questionnaire-section").classList.remove("hidden");msg("save-message","");
+ $("save-response").disabled=!currentPoll.binding;
+ $("poll-section").classList.add("hidden");$("questionnaire-section").classList.remove("hidden");
+ if(currentPoll.binding)msg("save-message","");
+ else msg("save-message","Vorschau: Die Fragebögen sind sichtbar, eine Stimmabgabe ist vor der Freigabe noch nicht möglich.");
 }
 $("back-polls").addEventListener("click",()=>{$("questionnaire-section").classList.add("hidden");$("poll-section").classList.remove("hidden");});
 $("response-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!currentPoll||!currentUser)return;
+ if(!currentPoll.binding){msg("save-message","Diese Vorschau ist noch nicht zur Stimmabgabe freigegeben.","error");return;}
  const answers={},questions=currentPoll.questionnaire.questions||[];
  for(const q of questions){
   const a={};
-  if(q.type==="yes_no"){
+  if(q.type==="option_votes"){
+   a.votes={};
+   for(const option of (q.options||[])){
+    const vote=readRadio(q.id+"_"+option.id+"_vote");
+    if(!vote){msg("save-message","Bitte bewerte alle vier Aussagen bei "+q.id+" mit Ja oder Nein.","error");return;}
+    a.votes[option.id]=vote;
+   }
+  }else if(q.type==="yes_no"){
    a.answer=readRadio(q.id+"_answer");
    if(!a.answer){msg("save-message","Bitte beantworte "+q.id+".","error");return;}
    if(a.answer===(q.follow_up?.visible_when||"yes")&&q.follow_up){
@@ -205,6 +209,7 @@ $("response-form").addEventListener("submit",async e=>{
   if(q.free_text&&!(q.follow_up&&q.follow_up.free_text))a.comment=$(q.id+"_comment")?.value.trim()||"";
   answers[q.id]=a;
  }
+ if(currentPoll.questionnaire.free_text)answers._comment=$("poll-final-comment")?.value.trim()||"";
  $("save-response").disabled=true;msg("save-message","Speichere Rückmeldung …");
  const {error}=await supabase.from("poll_responses").upsert({poll_id:currentPoll.id,user_id:currentUser.id,answers,updated_at:new Date().toISOString()},{onConflict:"poll_id,user_id"});
  $("save-response").disabled=false;
