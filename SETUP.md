@@ -87,3 +87,15 @@ Im geöffneten Abstimmungsbogen zeigt ein eigener Kopfbereich jetzt:
 Alle vier Aussagen je Frage sind verpflichtend zu beantworten. Die Datenstruktur der gespeicherten Antworten bleibt unverändert: `answers[Qx].votes[option_id] = "yes" | "no"`.
 
 Nach einem Frontend-Commit ist der erfolgreiche GitHub-Pages-Workflow abzuwarten. Danach sind im Browser alle drei Fragebögen, die Ja/Nein-Auswahl und die Kennzeichnung von Titel und ID zu prüfen.
+
+
+## Bedienkorrektur: Checkbox-Mehrfachauswahl (03.12.2026)
+
+Die Antwortbedienung für `option_votes` wurde auf eine Checkbox je Aussage umgestellt:
+- Checkbox ausgewählt = Ja (`yes`).
+- Checkbox nicht ausgewählt = Nein (`no`).
+- Aussagen sind unabhängig voneinander; Mehrfachauswahl sowie keine Auswahl (alle Nein) sind zulässig.
+- Es gibt keine Pflicht, jede Aussage aktiv anzuklicken oder abzuwählen.
+- Das Datenbankschema und die Struktur `answers[Qx].votes[option_id]` bleiben unverändert.
+
+Browser-Test nach Deployment: UMF-SC-003 bis UMF-SC-005 öffnen, einzelne und mehrere Aussagen ankreuzen, alle Checkboxen leer lassen und prüfen, dass die Darstellung den Zustand eindeutig zeigt. Der Test bleibt Vorschau; `binding=false` wird nicht geändert.
