@@ -61,3 +61,15 @@ Alle Tabellen im exponierten Schema `public` haben Row Level Security. Antworten
 - Dirk und Markus sind als entscheidungsberechtigt eingetragen.
 - Marc ist als entscheidungsberechtigt eingetragen; seine E-Mail-Adresse ist noch offen.
 - Nur Dirk soll initial Plattformzugriff erhalten. Bis zur Annahme der Einladung und Verknüpfung seiner Auth-UUID ist sein Zugriff bewusst deaktiviert.
+
+
+## Stand der Space-Control-Abstimmungen vom 03.12.2026
+
+- Die drei Fragebögen UMF-SC-003, UMF-SC-004 und UMF-SC-005 (Version 0.3) sind in der Dev-Datenbank angelegt.
+- Alle drei sind für die Auffindbarkeit im Frontend geöffnet, aber mit `binding=false` als nicht bindende Vorschau markiert.
+- Das Frontend zeigt diesen Vorschau-Status an und sperrt die Stimmabgabe, bis die verbindliche Freigabe erfolgt.
+- Dirks bestehendes Auth-Konto ist inzwischen mit der Space-Control-Mitgliedschaft verknüpft und der Projektzugang ist aktiviert.
+- Markus ist als Projektmitglied hinterlegt, sein Plattformzugang ist jedoch noch nicht aktiviert.
+- Marc ist als Projektmitglied hinterlegt; seine E-Mail-Adresse und die Auth-Verknüpfung fehlen noch.
+
+Vor dem geplanten Abstimmungstermin am 05.12.2026 müssen Markus und Marc eingeladen bzw. authentifiziert und ihre Projektmitgliedschaften mit den Auth-Konten verknüpft werden. Danach werden die drei Abstimmungen nach abschließendem Fragebogenabgleich ausdrücklich auf verbindlich (`binding=true`) gesetzt.
