@@ -16,7 +16,8 @@ button{border:0;border-radius:9px;background:#3157c8;color:white;font:inherit;fo
 .hidden{display:none!important}.muted{color:#697386}.error{color:#b42318;font-weight:600}.success{color:#08784f;font-weight:600}
 .poll{border:1px solid #e1e5ed;border-radius:12px;padding:15px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.poll button{flex-shrink:0}
 .question{border-top:1px solid #e5e8ef;padding:18px 0}.qid{font-size:12px;color:#697386;font-weight:650;letter-spacing:.04em}.question h3{margin:3px 0 12px}
-.choice{display:flex;align-items:flex-start;gap:9px;border:1px solid #e1e5ed;border-radius:9px;padding:10px 12px;margin:7px 0;cursor:pointer}.choice input{margin:4px 0 0}
+.choice{display:flex;align-items:flex-start;gap:9px;border:1px solid #e1e5ed;border-radius:9px;padding:10px 12px;margin:7px 0;cursor:pointer}
+.option-vote{border:1px solid #e1e5ed;border-radius:10px;padding:12px;margin:9px 0}.option-vote-title{font-weight:650;margin-bottom:8px}.vote-buttons{display:flex;gap:10px;flex-wrap:wrap}.vote-buttons .choice{margin:0;min-width:110px}.poll-status{display:inline-block;font-size:12px;border-radius:20px;padding:3px 8px;background:#fff3d4;color:#795400;margin-top:5px}.choice input{margin:4px 0 0}
 .follow{margin:12px 0 0 10px;padding:13px 15px;background:#f5f7ff;border-left:3px solid #c5d1f6;border-radius:0 9px 9px 0}.follow[hidden]{display:none}
 textarea{display:block;width:100%;min-height:75px;padding:10px;border:1px solid #cfd6e2;border-radius:9px;font:inherit;resize:vertical}
 footer{text-align:center;color:#697386;font-size:13px;padding:10px}
@@ -130,13 +131,13 @@ $("project-select").addEventListener("change",async()=>{
 });
 async function loadPolls(){
  $("poll-section").classList.remove("hidden");$("poll-list").innerHTML='<p class="muted">Lade Abstimmungen …</p>';
- const {data:polls,error}=await supabase.from("polls").select("id,questionnaire_key,title,status,questionnaire").eq("project_id",currentProject).eq("status","open").order("created_at");
+ const {data:polls,error}=await supabase.from("polls").select("id,questionnaire_key,title,status,questionnaire,binding").eq("project_id",currentProject).eq("status","open").order("created_at");
  if(error){$("poll-list").innerHTML='<p class="error">Abstimmungen konnten nicht geladen werden.</p>';return;}
  const {data:responses,error:responseError}=await supabase.from("poll_responses").select("poll_id").eq("user_id",currentUser.id);
  if(responseError){$("poll-list").innerHTML='<p class="error">Bearbeitungsstatus konnte nicht geladen werden.</p>';return;}
  const done=new Set((responses||[]).map(r=>r.poll_id));openPolls=(polls||[]).filter(p=>!done.has(p.id));
  if(!openPolls.length){$("poll-list").innerHTML='<p class="muted">Aktuell gibt es keine offenen, noch nicht bearbeiteten Abstimmungen.</p>';return;}
- $("poll-list").innerHTML=openPolls.map(p=>'<div class="poll"><div><b>'+esc(p.title)+'</b><div class="muted">'+esc(p.questionnaire_key)+'</div></div><button type="button" data-poll="'+esc(p.id)+'">Abstimmung öffnen</button></div>').join("");
+ $("poll-list").innerHTML=openPolls.map(p=>'<div class="poll"><div><b>'+esc(p.title)+'</b><div class="muted">'+esc(p.questionnaire_key)+'</div><span class="poll-status">'+(p.binding?"Verbindliche Abstimmung":"Vorabtest – nicht bindend")+'</span></div><button type="button" data-poll="'+esc(p.id)+'">Abstimmung öffnen</button></div>').join("");
  $("poll-list").querySelectorAll("[data-poll]").forEach(b=>b.addEventListener("click",()=>openPoll(b.dataset.poll)));
 }
 function choiceMarkup(options,type,name,selected){
@@ -146,6 +147,17 @@ function choiceMarkup(options,type,name,selected){
 function textMarkup(id,value){return '<label class="field" for="'+id+'">Ergänzende Hinweise (optional)</label><textarea id="'+id+'">'+esc(value||"")+'</textarea>';}
 function renderQuestion(q){
  let html='';
+ if(q.type==="option_votes"){
+  html+=(q.options||[]).map(o=>'<div class="option-vote"><div class="option-vote-title">'+esc(o.label)+'</div><div class="vote-buttons">'+choiceMarkup([{id:"yes",label:"Ja"},{id:"no",label:"Nein"}],"radio",q.id+"_"+o.id+"_vote","")+'</div></div>').join("");
+ }else 
+  if(q.type==="option_votes"){
+   a.votes={};
+   for(const option of (q.options||[])){
+    const vote=readRadio(q.id+"_"+option.id+"_vote");
+    if(!vote){msg("save-message","Bitte bewerte alle vier Aussagen bei "+q.id+" mit Ja oder Nein.","error");return;}
+    a.votes[option.id]=vote;
+   }
+  }else 
  if(q.type==="yes_no"){
   html+=choiceMarkup([{id:"yes",label:"Ja"},{id:"no",label:"Nein"}],"radio",q.id+"_answer","");
   if(q.follow_up){
