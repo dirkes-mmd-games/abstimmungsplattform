@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spielentwicklung / Abstimmungsplattform</title>
-<!-- UI version: explicit option vote controls, active questionnaire identity and non-binding preview -->
+<!-- UI version: checkbox multi-select (checked=yes, unchecked=no), active questionnaire identity and non-binding preview -->
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#192338;background:#f3f5f9}
 *{box-sizing:border-box}body{margin:0;font-size:15px;line-height:1.5}.wrap{max-width:900px;margin:0 auto;padding:24px}
@@ -151,12 +151,10 @@ function renderQuestion(q){
  let html='';
  if(q.type==="option_votes"){
   const options=Array.isArray(q.options)?q.options:[];
+  html+='<p class="muted">Mehrfachauswahl: Jede Aussage kann unabhängig angekreuzt werden. <b>Angekreuzt = Ja · nicht angekreuzt = Nein.</b></p>';
   html+=options.map(o=>{
    const name=q.id+"_"+o.id+"_vote";
-   return '<div class="vote-option"><div class="vote-option-label">'+esc(o.label)+'</div><div class="vote-choice-row">'+
-    '<label class="vote-choice"><input type="radio" required name="'+esc(name)+'" value="yes"><span>Ja</span></label>'+
-    '<label class="vote-choice"><input type="radio" required name="'+esc(name)+'" value="no"><span>Nein</span></label>'+
-    '</div></div>';
+   return '<label class="vote-option" style="display:block;cursor:pointer"><div class="vote-option-label"><input type="checkbox" name="'+esc(name)+'" value="yes" style="margin-right:9px;accent-color:#3157c8;transform:scale(1.15)"> '+esc(o.label)+'</div></label>';
   }).join("");
   if(!options.length)html='<p class="error">Für diese Frage sind keine Antwortoptionen hinterlegt.</p>';
  }else if(q.type==="yes_no"){
@@ -201,9 +199,8 @@ $("response-form").addEventListener("submit",async e=>{
   if(q.type==="option_votes"){
    a.votes={};
    for(const option of (q.options||[])){
-    const vote=readRadio(q.id+"_"+option.id+"_vote");
-    if(!vote){msg("save-message","Bitte bewerte alle vier Aussagen bei "+q.id+" mit Ja oder Nein.","error");return;}
-    a.votes[option.id]=vote;
+    const checked=!!document.querySelector('input[name="'+q.id+"_"+option.id+'_vote"]:checked');
+    a.votes[option.id]=checked?"yes":"no";
    }
   }else if(q.type==="yes_no"){
    a.answer=readRadio(q.id+"_answer");
