@@ -61,4 +61,4 @@ Die Datenbankkonfiguration und RLS-Policies sind im Supabase-Projekt maßgeblich
 
 ## Antwortformat: unabhängige Ja/Nein-Aussagen
 
-Das Frontend unterstützt neben den bisherigen Antworttypen den Fragetyp `option_votes`: Eine Frage enthält mehrere Aussagen; jede Aussage erhält eine eigene verpflichtende Ja-/Nein-Auswahl. Die Antwort wird in `poll_responses.answers` unter der Fragen-ID als `votes`-Objekt mit den Options-IDs und den Werten `yes` bzw. `no` gespeichert. Fragebögen mit `binding=false` werden als nicht bindende Vorschau gekennzeichnet; die Stimmabgabe ist in diesem Zustand gesperrt.
+Das Frontend unterstützt neben den bisherigen Antworttypen den Fragetyp `option_votes`: Eine Frage enthält mehrere Aussagen; jede Aussage erhält eine eigene verpflichtende Ja-/Nein-Auswahl. Die Antwort wird in `poll_responses.answers` unter der Fragen-ID als `votes`-Objekt mit den Options-IDs und den Werten `yes` bzw. `no` gespeichert. Fragebögen mit `binding=false` werden als nicht bindende Vorschau gekennzeichnet; die Stimmabgabe ist in diesem Zustand im Frontend gesperrt.
