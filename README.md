@@ -62,3 +62,14 @@ Die Datenbankkonfiguration und RLS-Policies sind im Supabase-Projekt maßgeblich
 ## Antwortformat: unabhängige Ja/Nein-Aussagen
 
 Das Frontend unterstützt neben den bisherigen Antworttypen den Fragetyp `option_votes`: Eine Frage enthält mehrere Aussagen; jede Aussage erhält eine eigene verpflichtende Ja-/Nein-Auswahl. Die Antwort wird in `poll_responses.answers` unter der Fragen-ID als `votes`-Objekt mit den Options-IDs und den Werten `yes` bzw. `no` gespeichert. Fragebögen mit `binding=false` werden als nicht bindende Vorschau gekennzeichnet; die Stimmabgabe ist in diesem Zustand im Frontend gesperrt.
+
+
+## Frontend-Korrektur vom 03.12.2026 – Fragebogenoptionen und aktive Abstimmung
+
+- Der Fragetyp `option_votes` rendert jetzt jede Option als eigene Karte mit zwei expliziten Radio-Auswahlen **Ja** und **Nein**.
+- Die Antwortoptionen werden direkt aus `questionnaire.questions[].options[]` gelesen. Ist eine Optionsliste leer oder fehlerhaft, wird eine sichtbare Fehlermeldung statt einer leeren Frage ausgegeben.
+- Jede Ja-/Nein-Gruppe ist verpflichtend; vor dem Speichern prüft das Frontend zusätzlich, dass alle vier Aussagen je Frage beantwortet wurden.
+- Im geöffneten Fragebogen werden Titel, Abstimmungs-ID und Verbindlichkeitsstatus dauerhaft im Kopfbereich angezeigt.
+- Die Anzeige der Abstimmungs-ID nutzt `polls.questionnaire_key`; der Status unterscheidet Vorschau und verbindliche Abstimmung.
+
+**Prüfumfang:** JavaScript-Syntax des Modulskripts geprüft; Frontend-Deployment nach Commit über GitHub Actions kontrollieren. Die abschließende Sichtprüfung der gerenderten Seite erfolgt im Browser.
