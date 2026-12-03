@@ -73,3 +73,8 @@ Das Frontend unterstützt neben den bisherigen Antworttypen den Fragetyp `option
 - Die Anzeige der Abstimmungs-ID nutzt `polls.questionnaire_key`; der Status unterscheidet Vorschau und verbindliche Abstimmung.
 
 **Prüfumfang:** JavaScript-Syntax des Modulskripts geprüft; Frontend-Deployment nach Commit über GitHub Actions kontrollieren. Die abschließende Sichtprüfung der gerenderten Seite erfolgt im Browser.
+
+
+## Antwortbedienung: Checkboxen und Mehrfachauswahl (03.12.2026)
+
+Der Fragetyp `option_votes` verwendet jetzt **eine Checkbox je Aussage** statt einer Ja-/Nein-Radio-Gruppe. Die Bedeutung ist eindeutig: **Checkbox ausgewählt = Ja; Checkbox leer = Nein.** Jede Aussage ist unabhängig von den anderen auswählbar; beliebig viele oder auch keine Aussagen können mit Ja bewertet werden. Eine explizite Nein-Auswahl und eine Pflichtauswahl entfallen. Beim Speichern wird das bestehende Datenformat unverändert befüllt: `answers[Qx].votes[option_id] = "yes" | "no"`, wobei nicht angekreuzte Checkboxen als `"no"` gespeichert werden.
