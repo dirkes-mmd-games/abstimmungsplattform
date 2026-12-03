@@ -73,3 +73,17 @@ Alle Tabellen im exponierten Schema `public` haben Row Level Security. Antworten
 - Marc ist als Projektmitglied hinterlegt; seine E-Mail-Adresse und die Auth-Verknüpfung fehlen noch.
 
 Vor dem geplanten Abstimmungstermin am 05.12.2026 müssen Markus und Marc eingeladen bzw. authentifiziert und ihre Projektmitgliedschaften mit den Auth-Konten verknüpft werden. Danach werden die drei Abstimmungen nach abschließendem Fragebogenabgleich ausdrücklich auf verbindlich (`binding=true`) gesetzt.
+
+
+## Frontend-Korrektur UMF-SC-003 bis UMF-SC-005 (03.12.2026)
+
+Die erste Version der neuen `option_votes`-Darstellung hat die Fragen geladen, aber die Antwortauswahl im Browser nicht zuverlässig sichtbar gemacht. Das Frontend rendert die vier Optionen nun ausdrücklich und unabhängig als einzelne Karten mit je zwei Radio-Buttons (Ja/Nein). Die Optionslabels werden direkt aus dem gespeicherten Fragebogen gelesen. Bei fehlenden Optionen wird ein sichtbarer Fehlerhinweis dargestellt.
+
+Im geöffneten Abstimmungsbogen zeigt ein eigener Kopfbereich jetzt:
+- den vollständigen Abstimmungstitel,
+- die Abstimmungs-ID (z. B. UMF-SC-003),
+- den Status „Vorschau – nicht bindend“ oder „Verbindliche Abstimmung“.
+
+Alle vier Aussagen je Frage sind verpflichtend zu beantworten. Die Datenstruktur der gespeicherten Antworten bleibt unverändert: `answers[Qx].votes[option_id] = "yes" | "no"`.
+
+Nach einem Frontend-Commit ist der erfolgreiche GitHub-Pages-Workflow abzuwarten. Danach sind im Browser alle drei Fragebögen, die Ja/Nein-Auswahl und die Kennzeichnung von Titel und ID zu prüfen.
