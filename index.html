@@ -187,7 +187,7 @@ async function openPoll(id){
  $("save-response").disabled=false;
  $("poll-section").classList.add("hidden");$("questionnaire-section").classList.remove("hidden");
  if(currentPoll.binding)msg("save-message","");
- else msg("save-message","Vorschau: Die Fragebögen sind sichtbar, eine Stimmabgabe ist vor der Freigabe noch nicht möglich.");
+ else msg("save-message","Unverbindliche Rückmeldung: Du kannst deine Einschätzung speichern. Sie ist keine formelle Abstimmung und begründet keine Projektentscheidung.");
 }
 $("back-polls").addEventListener("click",()=>{$("questionnaire-section").classList.add("hidden");$("poll-section").classList.remove("hidden");});
 $("response-form").addEventListener("submit",async e=>{
