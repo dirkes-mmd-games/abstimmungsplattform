@@ -184,7 +184,7 @@ async function openPoll(id){
    $(""+q.id+"_follow").hidden=input.value!==(q.follow_up.visible_when||"yes");
   }));
  });
- $("save-response").disabled=!currentPoll.binding;
+ $("save-response").disabled=false;
  $("poll-section").classList.add("hidden");$("questionnaire-section").classList.remove("hidden");
  if(currentPoll.binding)msg("save-message","");
  else msg("save-message","Vorschau: Die Fragebögen sind sichtbar, eine Stimmabgabe ist vor der Freigabe noch nicht möglich.");
@@ -192,7 +192,6 @@ async function openPoll(id){
 $("back-polls").addEventListener("click",()=>{$("questionnaire-section").classList.add("hidden");$("poll-section").classList.remove("hidden");});
 $("response-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!currentPoll||!currentUser)return;
- if(!currentPoll.binding){msg("save-message","Diese Vorschau ist noch nicht zur Stimmabgabe freigegeben.","error");return;}
  const answers={},questions=currentPoll.questionnaire.questions||[];
  for(const q of questions){
   const a={};
@@ -222,7 +221,7 @@ $("response-form").addEventListener("submit",async e=>{
  const {error}=await supabase.from("poll_responses").upsert({poll_id:currentPoll.id,user_id:currentUser.id,answers,updated_at:new Date().toISOString()},{onConflict:"poll_id,user_id"});
  $("save-response").disabled=false;
  if(error){msg("save-message","Speichern fehlgeschlagen: "+error.message,"error");return;}
- msg("save-message","Rückmeldung wurde gespeichert.","success");await loadPolls();$("questionnaire-section").classList.add("hidden");
+ msg("save-message",currentPoll.binding?"Stimmabgabe wurde gespeichert.":"Deine unverbindliche Rückmeldung wurde gespeichert.","success");await loadPolls();$("questionnaire-section").classList.add("hidden");
 });
 const {data:{session}}=await supabase.auth.getSession();
 if(session && (authFlowType==="invite" || authFlowType==="recovery")) showPasswordUpdate();
